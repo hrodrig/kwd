@@ -11,6 +11,10 @@ FREEBSD_ARCH ?= amd64
 OPENBSD_ARCH ?= amd64
 # Minimum total statement coverage for `make cover-check`.
 COVERAGE_MIN ?= 80
+# Pinned scanner versions (CI and local gates). Do not use @latest.
+GOVULNCHECK_VERSION := v1.10.0
+GOCYCLO_VERSION := v0.6.0
+GRYPE_VERSION := v0.122.1
 # Tools the gates install on demand land here; keep it on PATH for the
 # invocations below (CI runners ship neither grype nor gocyclo).
 GOBIN    ?= $(shell go env GOPATH)/bin
@@ -87,7 +91,7 @@ help:
 
 .PHONY: build build-all install clean docker-build docker-scan install-man install-kubectl-plugin
 .PHONY: test cover cover-check lint lint-fix tools security release-check release snapshot
-.PHONY: check-pins check-man-version check-docker govulncheck gocyclo grype
+.PHONY: check-pins check-man-version check-docker govulncheck gocyclo grype install-grype
 .PHONY: dist-freebsd dist-openbsd port-freebsd-sync port-openbsd-sync
 
 build:
@@ -128,11 +132,11 @@ docker-scan: check-docker
 	@docker build --build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) \
 	  --build-arg BUILDDATE=$(BUILDDATE) --build-arg BRANCH=$(BRANCH) \
 	  -t kwd:scan .
-	@if ! command -v grype >/dev/null 2>&1; then \
-	  echo "grype not found — installing into $(GOBIN)..."; \
-	  curl -sSfL https://get.anchore.io/grype | sh -s -- -b "$(GOBIN)"; \
-	fi
-	@PATH="$(GOBIN):$$PATH" grype kwd:scan -c .grype.yaml --fail-on high
+	@docker run --rm --pull=always \
+	  -v /var/run/docker.sock:/var/run/docker.sock \
+	  -v "$$(pwd)/.grype.yaml:/.grype.yaml:ro" \
+	  anchore/grype:$(GRYPE_VERSION) \
+	  kwd:scan -c /.grype.yaml --fail-on high
 
 install-man:
 	@mkdir -p $(DESTDIR)$(MANDIR)/man1
@@ -177,14 +181,13 @@ check-man-version:
 
 gocyclo:
 	@echo "Running gocyclo (complexity <= 14)..."
-	@go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
+	@go install github.com/fzipp/gocyclo/cmd/gocyclo@$(GOCYCLO_VERSION)
 	@"$(shell go env GOPATH)/bin/gocyclo" -over 14 .
 
-grype:
-	@if ! command -v grype >/dev/null 2>&1; then \
-	  echo "grype not found — installing into $(GOBIN)..."; \
-	  curl -sSfL https://get.anchore.io/grype | sh -s -- -b "$(GOBIN)"; \
-	fi
+install-grype:
+	go install github.com/anchore/grype/cmd/grype@$(GRYPE_VERSION)
+
+grype: install-grype
 	@echo "Running grype (working tree, --fail-on high)..."
 	@PATH="$(GOBIN):$$PATH" grype . -c .grype.yaml --fail-on high
 
@@ -199,17 +202,14 @@ lint-fix:
 	gofmt -s -w .
 
 tools:
-	go install golang.org/x/vuln/cmd/govulncheck@latest
-	go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
-	@if ! command -v grype >/dev/null 2>&1; then \
-	  echo "Installing grype into $(GOBIN)..."; \
-	  curl -sSfL https://get.anchore.io/grype | sh -s -- -b "$(GOBIN)"; \
-	fi
+	go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
+	go install github.com/fzipp/gocyclo/cmd/gocyclo@$(GOCYCLO_VERSION)
+	go install github.com/anchore/grype/cmd/grype@$(GRYPE_VERSION)
 
 govulncheck:
 	@echo "Running govulncheck..."
 	@tmp=$$(mktemp); \
-	go run golang.org/x/vuln/cmd/govulncheck@latest ./... >"$$tmp" 2>&1 || true; \
+	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./... >"$$tmp" 2>&1 || true; \
 	output=$$(grep -v '^exit status [0-9]*$$' "$$tmp" || true); \
 	rm -f "$$tmp"; \
 	ignored_ids=$$(grep 'id:' .govulncheck-ignore.yaml 2>/dev/null | cut -d'"' -f2); \

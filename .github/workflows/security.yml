@@ -16,15 +16,15 @@ jobs:
     name: Go vulnerabilities
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
 
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
 
       - name: Run govulncheck
         run: make security
@@ -33,13 +33,13 @@ jobs:
     name: Grype (container image)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
@@ -47,9 +47,10 @@ jobs:
           tags: kwd:scan
           file: ./Dockerfile
 
-      - name: Install Grype
-        run: |
-          curl -sSfL https://get.anchore.io/grype | sh -s -- -b /usr/local/bin
-
       - name: Run Grype on image
-        run: grype kwd:scan -c .grype.yaml --fail-on high
+        run: |
+          docker run --rm --pull=always \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "${{ github.workspace }}/.grype.yaml:/.grype.yaml:ro" \
+            anchore/grype:v0.122.1 \
+            kwd:scan -c /.grype.yaml --fail-on high

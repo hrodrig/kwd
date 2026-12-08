@@ -17,14 +17,13 @@ Operator runbooks and in-cluster manifests belong in **[kwd-selfhosted](https://
 | [`demo-kwd.yaml`](demo-kwd.yaml) | Minimal config for `analyze` in the tape (no cluster required) |
 | [`demo.gif`](demo.gif) | Recorded GIF embedded in the root README |
 
-From the repository root (binary on `PATH`, ldflags from `make build` / `make install`):
+From the repository root (same family pattern as gghstats/pgwd):
 
 ```bash
-make build
-export PATH="$(pwd)/bin:$PATH"
-bash -c "vhs docs/demo.tape"
+make install
+PATH="$(go env GOPATH)/bin:$PATH" bash -c "vhs docs/demo.tape"
 ```
 
-Use `bash -c` so the recorder does not inherit zsh/Oh My Zsh prompts.
+Use `bash -c` so the recorder does not inherit zsh/Oh My Zsh. Prepend `$(go env GOPATH)/bin` so a stale Homebrew binary does not shadow the VERSION build. Demo config is repo-relative (`docs/demo-kwd.yaml`). Do not record absolute machine paths (`$HOME`, `GOPATH`, `pwd`).
 
 **Re-record after every `VERSION` bump** — `kwd version` in the GIF must match **`VERSION`**.
