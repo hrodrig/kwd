@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Go toolchain:** bump minimum Go **1.27.3 → 1.27.4** (`go.mod`, Dockerfile, README badge). Clears stdlib [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859) (`net/http` MaxBytesHeader race).
+
 [↑ Back to top](#top)
 
 ## [0.4.1] - 2026-11-06
