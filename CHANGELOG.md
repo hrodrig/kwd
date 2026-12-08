@@ -11,12 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+[↑ Back to top](#top)
+
+## [0.4.2] - 2026-12-08
+
 ### Security
 
 - **Go toolchain:** bump minimum Go **1.27.3 → 1.27.4** (`go.mod`, Dockerfile, README badge). Clears stdlib [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859) (`net/http` MaxBytesHeader race).
 - **Supply-chain CI:** pin GitHub Actions by SHA; pin GoReleaser **v2.20.3**; pin `govulncheck@v1.10.0` / `gocyclo@v0.6.0`; replace Grype `curl|sh` with `anchore/grype:v0.122.1` (CI) and `go install …@v0.122.1` (local).
 - **Sigstore bundle:** GoReleaser signs `checksums.txt` as `checksums.txt.sigstore.json` (`cosign sign-blob --bundle`) instead of legacy `.sig`/`.pem`.
 - **Verified install script:** add `scripts/install.sh` with fail-closed SHA-256 checksums and optional cosign bundle verify (pgwd/gghstats pattern).
+
+### Changed
+
+- **README / man pages / BSD ports:** version badge and packaging pins synced to **0.4.2**.
+- **VHS demo** (`docs/demo.gif`): regenerated so `kwd version` shows **0.4.2**.
 
 [↑ Back to top](#top)
 
@@ -105,7 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [↑ Back to top](#top)
 
-[Unreleased]: https://github.com/hrodrig/kwd/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/hrodrig/kwd/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/hrodrig/kwd/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/hrodrig/kwd/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/hrodrig/kwd/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/hrodrig/kwd/compare/v0.2.1...v0.3.0
