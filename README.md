@@ -313,7 +313,17 @@ The `/status` subresource is **not** covered by a bare `get` on the resource —
 
 ## Install
 
-**From source (recommended):**
+**Verified install script** (checksums fail-closed; cosign verifies `checksums.txt.sigstore.json` when available):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hrodrig/kwd/main/scripts/install.sh | sh
+# pin: VERSION=v0.4.1 sh install.sh
+# custom bin dir: BINDIR=~/bin sh scripts/install.sh
+```
+
+Requires `curl` or `wget`, plus `sha256sum`/`shasum`. Cosign is optional but recommended for authenticity.
+
+**From source:**
 
 ```bash
 go install github.com/hrodrig/kwd@latest

@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - **Go toolchain:** bump minimum Go **1.27.3 → 1.27.4** (`go.mod`, Dockerfile, README badge). Clears stdlib [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859) (`net/http` MaxBytesHeader race).
+- **Supply-chain CI:** pin GitHub Actions by SHA; pin GoReleaser **v2.20.3**; pin `govulncheck@v1.10.0` / `gocyclo@v0.6.0`; replace Grype `curl|sh` with `anchore/grype:v0.122.1` (CI) and `go install …@v0.122.1` (local).
+- **Sigstore bundle:** GoReleaser signs `checksums.txt` as `checksums.txt.sigstore.json` (`cosign sign-blob --bundle`) instead of legacy `.sig`/`.pem`.
+- **Verified install script:** add `scripts/install.sh` with fail-closed SHA-256 checksums and optional cosign bundle verify (pgwd/gghstats pattern).
 
 [↑ Back to top](#top)
 
