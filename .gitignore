@@ -38,6 +38,10 @@
 !docs/
 !docs/**
 
+# Install / release helpers
+!scripts/
+!scripts/**
+
 # CI
 !.github/
 !.github/**
